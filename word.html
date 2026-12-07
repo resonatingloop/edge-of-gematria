@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Word trace · Edge of Gematria</title>
+  <link rel="stylesheet" href="word.css">
+  <script src="trace.js" defer></script>
+  <script src="word.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="masthead"><span>edge of gematria</span><a href="index.html">letter matrix →</a></div>
+      <h1>word trace</h1>
+      <p>Follow a spelling across the alphanumeric qabbala ruler. Each step contributes its distance to the weight of the word.</p>
+    </header>
+    <noscript><p>Enable JavaScript to trace a word.</p></noscript>
+    <section class="readout" aria-label="Word and result">
+      <div>
+        <label for="word">word or phrase</label>
+        <input id="word" type="text" value="bookkeeper" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="hint">
+        <small id="hint">Use 0–9 and a–z. Other characters break the trace.</small>
+      </div>
+      <dl class="totals">
+        <div><dt>total distance</dt><dd id="total">—</dd></div>
+        <div><dt>net movement</dt><dd id="net">—</dd></div>
+        <div><dt>distance minus net</dt><dd id="score">—</dd></div>
+      </dl>
+    </section>
+    <p class="score-hint">Distance minus net counts each fall twice. Rises and level steps contribute zero.</p>
+    <p id="empty" hidden>Enter a letter or digit to start a trace.</p>
+    <section id="walk" aria-label="Spelling path and selected occurrence">
+      <h2>spelling path</h2>
+      <p id="guide">Height gives the character’s alphabet value. Select a letter or digit, or move through the spelling with the arrow keys.</p>
+      <div class="plot">
+        <div class="ruler" aria-hidden="true"></div>
+        <div id="plot-scroll" tabindex="-1">
+          <div id="path" role="listbox" aria-label="Characters in spelling order" aria-orientation="horizontal" aria-describedby="guide"></div>
+        </div>
+      </div>
+      <section class="detail" aria-labelledby="selected-heading">
+        <h3 id="selected-heading"></h3>
+        <dl class="metrics">
+          <div><dt>incoming pair</dt><dd id="incoming"></dd></div>
+          <div><dt>signed step</dt><dd id="step"></dd></div>
+          <div><dt>pair distance</dt><dd id="weight"></dd></div>
+          <div><dt>distance minus net · pair</dt><dd id="contribution"></dd></div>
+          <div><dt>distance so far</dt><dd id="traveled"></dd></div>
+          <div><dt>position from start</dt><dd id="position"></dd></div>
+        </dl>
+      </section>
+    </section>
+    <section id="ledger">
+      <h2>pair by pair</h2>
+      <table aria-label="Edge weights in spelling order">
+        <thead>
+          <tr><th scope="col">pair</th><th scope="col"><span class="sr-only">movement on the alphanumeric ruler</span><span id="axis" aria-hidden="true"></span></th><th scope="col" class="step-col">step</th><th scope="col">weight</th></tr>
+        </thead>
+        <tbody id="pairs"></tbody>
+      </table>
+    </section>
+    <template id="edge">
+      <tr>
+        <th scope="row"></th>
+        <td><span class="track" aria-hidden="true"><i class="segment"></i><i class="origin"></i><i class="tip"></i></span></td>
+        <td class="step-col"></td>
+        <td></td>
+      </tr>
+    </template>
+  </main>
+</body>
+</html>
