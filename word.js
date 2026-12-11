@@ -6,6 +6,8 @@ const ruler = document.querySelector(".ruler");
 const path = document.querySelector("#path");
 const plotScroll = document.querySelector("#plot-scroll");
 const svgNamespace = "http://www.w3.org/2000/svg";
+const threads = document.querySelector("#threads");
+const filamentAxis = document.querySelector("#filament-axis");
 let points = [];
 let selected = -1;
 
@@ -28,6 +30,7 @@ for (const [value, letter] of [...alphabet].entries()) {
   tick.textContent = letter;
   tick.style.left = percent(value);
   axis.append(tick);
+  filamentAxis.append(tick.cloneNode(true));
   if (value % 10 === 0 || value === 35) {
     const label = document.createElement("span");
     label.textContent = letter + " · " + value;
@@ -55,6 +58,7 @@ function createPairRow(point, index) {
 function createPoint(point, index) {
   const column = document.createElement("div");
   column.className = "column";
+  column.classList.toggle("loose-bead", point.singleton);
   column.setAttribute("role", "presentation");
   if (point.edge) {
     const svg = document.createElementNS(svgNamespace, "svg");
@@ -84,7 +88,7 @@ function createPoint(point, index) {
   const stepInfo = point.edge
     ? point.edge.from + " to " + point.letter + ", signed step " + signed(point.edge.step) +
       ", distance " + point.edge.weight + ", distance minus net " + point.edge.score
-    : "start of run";
+    : (point.singleton ? "loose bead, single-character run" : "start of run");
   button.setAttribute("aria-label", name + ", alphabet value " + point.value + ", " + stepInfo +
     ", distance so far " + point.traveled + ", position from start " + signed(point.position));
   const letter = document.createElement("span");
@@ -120,18 +124,82 @@ function selectPoint(index, focus = false) {
 
   const { edge } = point;
   document.querySelector("#selected-heading").textContent =
-    point.letter + " · run " + point.run + " · character " + point.ordinal + " · alphabet value " + point.value;
+    point.letter + " · run " + point.run + " · character " + point.ordinal + " · alphabet value " + point.value +
+    (point.singleton ? " · loose bead" : "");
   document.querySelector("#incoming").textContent = edge ? edge.from + " → " + point.letter : "start";
   document.querySelector("#step").textContent = edge ? signed(edge.step) : "—";
   document.querySelector("#weight").textContent = edge ? edge.weight : "—";
   document.querySelector("#contribution").textContent = edge ? edge.score : "—";
   document.querySelector("#traveled").textContent = point.traveled;
   document.querySelector("#position").textContent = signed(point.position);
+  renderFilaments(index);
+}
+
+// At each thread level, adjacent occupied gaps make one continuous arch.
+function drawArches(counts, direction, stride) {
+  const sign = direction === "rise" ? -1 : 1;
+  const group = document.createElementNS(svgNamespace, "g");
+  group.setAttribute("class", direction);
+  const peak = Math.max(...counts);
+  for (let level = 1; level <= peak; level += stride) {
+    let start = 0;
+    while (start < counts.length) {
+      if (counts[start] < level) {
+        start++;
+        continue;
+      }
+      let end = start + 1;
+      while (counts[end] >= level) end++;
+      const x = start * 20;
+      const width = (end - start) * 20;
+      const height = 16 + 5 * (level - 1) / stride;
+      const arc = document.createElementNS(svgNamespace, "path");
+      arc.setAttribute("d", `M ${x} 78 C ${x + width * .18} ${78 + sign * height * 4 / 3}, ${x + width * .82} ${78 + sign * height * 4 / 3}, ${end * 20} 78`);
+      group.append(arc);
+      start = end;
+    }
+  }
+  return group;
+}
+
+function renderFilaments(index) {
+  const { rises, falls } = intervalCrossings(points, index);
+  const stride = Math.max(1, Math.ceil(Math.max(...rises, ...falls) / 12));
+  threads.replaceChildren(drawArches(rises, "rise", stride), drawArches(falls, "fall", stride));
+  const point = points[index];
+  document.querySelector("#filament-selection").textContent =
+    `through ${point.letter} · run ${point.run}, character ${point.ordinal}`;
+  document.querySelector("#previous-point").setAttribute("aria-disabled", String(index === 0));
+  document.querySelector("#next-point").setAttribute("aria-disabled", String(index === points.length - 1));
+  const note = document.querySelector("#layer-note");
+  note.hidden = stride === 1;
+  note.textContent = stride > 1 ? `Showing every ${stride} crossing layers, starting at layer 1. Open the interval counts for exact values.` : "";
+  document.querySelector("#rise-count").textContent = rises.reduce((sum, count) => sum + count, 0);
+  document.querySelector("#fall-count").textContent = falls.reduce((sum, count) => sum + count, 0);
+  const rows = document.createDocumentFragment();
+  for (let i = 0; i < rises.length; i++) {
+    if (!rises[i] && !falls[i]) continue;
+    const row = document.createElement("tr");
+    const gap = document.createElement("th");
+    gap.scope = "row";
+    gap.textContent = alphabet[i] + "–" + alphabet[i + 1];
+    row.append(gap);
+    row.insertCell().textContent = rises[i];
+    row.insertCell().textContent = falls[i];
+    rows.append(row);
+  }
+  const table = document.querySelector("#gap-table");
+  table.hidden = !rows.childElementCount;
+  document.querySelector("#uncrossed").hidden = !table.hidden;
+  table.tBodies[0].replaceChildren(rows);
 }
 
 function renderTrace() {
   const trace = buildWordTrace(word.value);
   points = trace.points;
+  const runs = points.length ? points[points.length - 1].run : 0;
+  document.querySelector("#phrase-size").textContent =
+    `${runs} ${runs === 1 ? "run" : "runs"} · ${points.length} traced ${points.length === 1 ? "character" : "characters"}`;
   selected = -1;
   const rows = document.createDocumentFragment();
   const columns = document.createDocumentFragment();
@@ -163,4 +231,10 @@ path.addEventListener("keydown", event => {
   if (next >= 0 && next < points.length) selectPoint(next, true);
 });
 word.addEventListener("input", renderTrace);
+document.querySelector("#previous-point").addEventListener("click", () => {
+  if (selected > 0) selectPoint(selected - 1);
+});
+document.querySelector("#next-point").addEventListener("click", () => {
+  if (selected + 1 < points.length) selectPoint(selected + 1);
+});
 renderTrace();

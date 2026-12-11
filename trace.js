@@ -25,7 +25,7 @@ function buildWordTrace(text) {
         distance += weight;
         net += step;
       }
-      const point = { letter, value, run, ordinal: i + 1, inputIndex: match.index + i,
+      const point = { letter, value, run, ordinal: i + 1, singleton: letters.length === 1, inputIndex: match.index + i,
         edge, traveled, position: value - origin };
       points.push(point);
       previous = point;
@@ -34,4 +34,24 @@ function buildWordTrace(text) {
   return { points, distance, net, score: distance - net };
 }
 
-if (typeof module !== "undefined" && module.exports) module.exports = { buildWordTrace };
+function intervalCrossings(points, through) {
+  // Range additions keep long jumps as cheap as one-place steps.
+  const rises = Array(alphabet.length).fill(0);
+  const falls = Array(alphabet.length).fill(0);
+  for (let i = 0; i <= through; i++) {
+    const { edge, value } = points[i];
+    if (!edge || edge.step === 0) continue;
+    const changes = edge.step > 0 ? rises : falls;
+    changes[Math.min(edge.start, value)]++;
+    changes[Math.max(edge.start, value)]--;
+  }
+  rises.pop();
+  falls.pop();
+  for (let i = 1; i < rises.length; i++) {
+    rises[i] += rises[i - 1];
+    falls[i] += falls[i - 1];
+  }
+  return { rises, falls };
+}
+
+if (typeof module !== "undefined" && module.exports) module.exports = { buildWordTrace, intervalCrossings };

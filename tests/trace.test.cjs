@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { buildWordTrace } = require("../trace.js");
+const { buildWordTrace, intervalCrossings } = require("../trace.js");
 
 test("distance, net movement, and distance minus net", () => {
   for (const [text, expected] of [
@@ -33,4 +33,32 @@ test("separators reset the path even between identical occurrences", () => {
   assert.deepEqual([start.run, start.ordinal, start.inputIndex, start.edge, start.traveled, start.position],
     [2, 1, 5, null, 0, 0]);
   assert.equal(buildWordTrace("?#").points.length, 0);
+});
+
+test("single-character runs float until a neighbor joins them", () => {
+  assert.deepEqual(buildWordTrace("A—b cd").points.map(p => p.singleton), [true, true, false, false]);
+  assert.deepEqual(buildWordTrace("ab").points.map(p => p.singleton), [false, false]);
+});
+
+test("selection prefixes wind the ruler across gaps in either direction", () => {
+  const { points } = buildWordTrace("heeeheehe");
+  const field = intervalCrossings(points, points.length - 1);
+  for (let i = 0; i < 35; i++) {
+    const visited = i >= 14 && i < 17;
+    assert.equal(field.rises[i], visited ? 2 : 0);
+    assert.equal(field.falls[i], visited ? 3 : 0);
+  }
+  assert.deepEqual(intervalCrossings(points, 1), intervalCrossings(points, 3));
+  assert.deepEqual(intervalCrossings(points, 7).falls.slice(14,17), [2,2,2]);
+});
+
+test("waypoints preserve the field and gaps never bridge runs", () => {
+  function finalField(text) {
+    const { points } = buildWordTrace(text);
+    return intervalCrossings(points, points.length - 1);
+  }
+  assert.deepEqual(finalField("heat"), finalField("heart"));
+  assert.deepEqual(finalField("a b"), finalField(""));
+  assert.deepEqual(finalField("0Z Z0"), finalField("0Z0"));
+  assert.deepEqual(finalField("0Z0"), { rises: Array(35).fill(1), falls: Array(35).fill(1) });
 });

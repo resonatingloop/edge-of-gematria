@@ -12,23 +12,24 @@
   <main>
     <header>
       <div class="masthead"><span>edge of gematria</span><a href="index.html">letter matrix →</a></div>
-      <h1>word trace</h1>
-      <p>Follow a spelling across the alphanumeric qabbala ruler. Each step contributes its distance to the weight of the word.</p>
     </header>
     <noscript><p>Enable JavaScript to trace a word.</p></noscript>
-    <section class="readout" aria-label="Word and result">
-      <div>
+    <section class="readout" aria-labelledby="bench-title">
+      <div class="bench-rail">
+        <h1 id="bench-title">word trace</h1>
+        <span id="phrase-size"></span>
+      </div>
+      <div class="phrase-editor">
         <label for="word">word or phrase</label>
-        <input id="word" type="text" value="bookkeeper" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="hint">
-        <small id="hint">Use 0–9 and a–z. Other characters break the trace.</small>
+        <textarea id="word" rows="3" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="hint">bookkeeper</textarea>
+        <small id="hint">Trace 0–9 and a–z. Spaces, punctuation, and line breaks start a new run.</small>
       </div>
       <dl class="totals">
-        <div><dt>total distance</dt><dd id="total">—</dd></div>
-        <div><dt>net movement</dt><dd id="net">—</dd></div>
-        <div><dt>distance minus net</dt><dd id="score">—</dd></div>
+        <div><dt>total distance</dt><dd id="total">—</dd><dd class="measure-note">rises + falls</dd></div>
+        <div><dt>net movement</dt><dd id="net">—</dd><dd class="measure-note">rises − falls</dd></div>
+        <div><dt>distance minus net</dt><dd id="score">—</dd><dd class="measure-note">twice the falling distance</dd></div>
       </dl>
     </section>
-    <p class="score-hint">Distance minus net counts each fall twice. Rises and level steps contribute zero.</p>
     <p id="empty" hidden>Enter a letter or digit to start a trace.</p>
     <section id="walk" aria-label="Spelling path and selected occurrence">
       <h2>spelling path</h2>
@@ -49,6 +50,31 @@
           <div><dt>distance so far</dt><dd id="traveled"></dd></div>
           <div><dt>position from start</dt><dd id="position"></dd></div>
         </dl>
+      </section>
+      <section class="filaments" aria-labelledby="filament-heading">
+        <h2 id="filament-heading">filament ruler</h2>
+        <p>Each gap keeps its crossings up to the selected character. Copper arches rise above the ruler. Blue arches fall below it.</p>
+        <div class="filament-plate" aria-hidden="true">
+          <svg id="threads" viewBox="0 0 700 156" preserveAspectRatio="none"></svg>
+          <div id="filament-axis"></div>
+        </div>
+        <div class="filament-caption">
+          <span id="filament-selection"></span>
+          <span><b class="rise-key">↑</b> <span id="rise-count"></span> rising · <b class="fall-key">↓</b> <span id="fall-count"></span> falling</span>
+          <div class="filament-nav">
+            <button type="button" id="previous-point" aria-label="Previous character">← previous</button>
+            <button type="button" id="next-point" aria-label="Next character">next →</button>
+          </div>
+        </div>
+        <p id="layer-note" hidden></p>
+        <details>
+          <summary>crossings by interval</summary>
+          <p id="uncrossed">All 35 gaps have zero crossings.</p>
+          <table id="gap-table" aria-label="Exact crossing counts for each visited gap">
+            <thead><tr><th scope="col">gap</th><th scope="col">rising</th><th scope="col">falling</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </details>
       </section>
     </section>
     <section id="ledger">
