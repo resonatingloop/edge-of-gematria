@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Différance · Edge of Gematria</title>
+  <link rel="stylesheet" href="word.css">
+  <link rel="stylesheet" href="differance.css">
+  <script src="trace.js" defer></script>
+  <script src="differance-model.js" defer></script>
+  <script src="differance.js" defer></script>
+</head>
+<body>
+<main>
+  <header>
+    <div class="masthead"><span>edge of gematria</span><nav aria-label="Workbenches"><a href="word.html">word trace</a> · <a href="index.html">letter matrix</a></nav></div>
+    <h1>différance</h1>
+    <p>One letter, one keystroke later. Append an <i>a</i> and watch what happens to the <i>h</i>.</p>
+  </header>
+  <noscript><p>Enable JavaScript to read the filaments.</p></noscript>
+  <label for="word">word or phrase</label>
+  <textarea id="word" rows="2" spellcheck="false" autocapitalize="none" autocomplete="off" aria-describedby="rules">ah</textarea>
+  <small id="rules">0–9, a–z, and é. Spaces, punctuation, and line breaks separate runs.</small>
+  <p id="empty" hidden>Enter a letter or digit to see its reading.</p>
+  <section id="bench" aria-labelledby="joint-title">
+    <div class="joint-header"><h2 id="joint-title">filament joint</h2><span id="location"></span></div>
+    <div class="plate">
+      <svg viewBox="0 0 500 204" aria-hidden="true">
+        <defs>
+          <radialGradient id="glass" cx=".32" cy=".22" r=".85"><stop stop-color="#fff7db"/><stop offset=".35" stop-color="#dbd5bb"/><stop offset=".66" stop-color="#768385"/><stop offset="1" stop-color="#2d393a"/></radialGradient>
+        </defs>
+        <g id="ruler"></g><g id="threads-local"></g>
+      </svg>
+      <div class="marks" aria-live="polite" aria-atomic="true"><div><small>arrival</small><strong id="arrival"></strong></div><div><small>departure</small><strong id="departure"></strong></div></div>
+    </div>
+    <h2>spelling order</h2>
+    <p id="inspect">Select a character to inspect its two marks. Use ← and → to move through the phrase.</p>
+    <div id="runs" aria-label="Occurrence readings"></div>
+  </section>
+</main>
+</body>
+</html>

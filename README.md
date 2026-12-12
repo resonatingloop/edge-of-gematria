@@ -6,4 +6,8 @@ The ruler runs from `0–9` to `a–z`, with values 0 through 35. Spaces and pun
 
 On the filament ruler, copper arches above the line count rising crossings and blue arches below it count falling crossings. Step back a character to unwind its crossings. Try `a b`: the two single-character runs appear as loose beads. Delete the space and the spelling gains a wire and one copper filament across the a–b gap.
 
-The [letter matrix](index.html) lists all 676 letter-to-letter distances. Both pages work directly from local files. Run the calculation checks with `node --test tests/trace.test.cjs`.
+The [letter matrix](index.html) lists all 676 letter-to-letter distances.
+
+Open [différance](differance.html) with the `h` in `ah` selected. Append `a` to turn the same letter into a summit, then replace that final `a` with `h` to see a level departure. Each character shows its arrival and departure within its run. On this page, `é` shares the value of `e` and keeps its original spelling.
+
+All three pages work directly from local files. Run the calculation and selection checks with `node --test tests/*.test.cjs`.
